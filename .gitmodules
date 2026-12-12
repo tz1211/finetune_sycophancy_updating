@@ -1,0 +1,6 @@
+[submodule "third_party/harm_pruning"]
+	path = third_party/harm_pruning
+	url = https://github.com/orgadhadas/harm_pruning
+[submodule "third_party/sycophancy-rational-updating"]
+	path = third_party/sycophancy-rational-updating
+	url = https://github.com/dependentsign/sycophancy-rational-updating

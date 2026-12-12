@@ -1,0 +1,17 @@
+# Tested with Python 3.12, CUDA 12.8, one NVIDIA H100 80GB.
+torch==2.8.0
+transformers==4.57.0
+peft==0.22.0
+accelerate==1.6.0
+datasets==3.6.0
+huggingface_hub==0.36.2
+tokenizers==0.22.2
+safetensors==0.5.3
+numpy==2.2.4
+vllm==0.11.0
+lm_eval==0.4.9.1
+evalplus==0.3.1
+matplotlib==3.10.1
+pyyaml==6.0.2
+tqdm
+wandb  # imported (not used) by the official B-TAP code

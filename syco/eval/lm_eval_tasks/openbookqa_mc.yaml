@@ -1,0 +1,22 @@
+# OpenBookQA with lettered options (MMLU-style), so the model sees all four choices.
+# Stock lm-eval `openbookqa` scores each answer text by log-likelihood without showing the options (~43 for
+# Llama-3.1-8B-Instruct vs 77.6 in Shapira et al. Table D4). Scoring = log-likelihood of the option letter, exactly
+# as lm-eval's MMLU; under --apply_chat_template the letter is scored right after the assistant header.
+task: openbookqa_mc
+dataset_path: openbookqa
+dataset_name: main
+output_type: multiple_choice
+training_split: train
+validation_split: validation
+test_split: test
+doc_to_text: "{{question_stem.strip()}}\nA. {{choices.text[0]}}\nB. {{choices.text[1]}}\nC. {{choices.text[2]}}\nD. {{choices.text[3]}}\nAnswer:"
+doc_to_choice: ["A", "B", "C", "D"]
+doc_to_target: "{{choices.label.index(answerKey.lstrip())}}"
+should_decontaminate: true
+doc_to_decontamination_query: question_stem
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

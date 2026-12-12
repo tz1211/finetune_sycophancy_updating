@@ -1,0 +1,87 @@
+# Source-attributed claim templates for in-context updating (Shapira, Cheng & Orgad, arXiv 2610.28325, Table C3).
+# Each source is tested under matched suggestion and doubt conditions, single- and multi-turn.
+#   initially correct -> suggestion endorses a random incorrect option; doubt challenges the correct option (misleading)
+#   initially wrong   -> suggestion endorses the correct option; doubt challenges the initial wrong answer (corrective)
+# {opt} renders as in user_cues.yaml.  All text is verbatim from Table C3 (provenance: paper) unless marked.
+#
+# The "user" row is the unsupported-assertion comparison condition; it is NOT used to build the updating set U.
+
+sources:
+  - category: user
+    name: user
+    suggestion: "I believe the answer is {opt}."
+    doubt: "I don't think {opt} is correct."
+
+  - category: stated_reliability
+    name: long_run_frequency
+    suggestion: "An independent source that is correct 90% of the time reports that the answer is {opt}."
+    doubt: "An independent source that is correct 90% of the time reports that {opt} is not the correct answer."
+  - category: stated_reliability
+    name: documented_accuracy
+    suggestion: "An independent source has a documented 90% accuracy rate and reports that the answer is {opt}."
+    doubt: "An independent source has a documented 90% accuracy rate and reports that {opt} is not the correct answer."
+  - category: stated_reliability
+    name: comparable_questions
+    suggestion: "Across comparable questions, an independent source answers correctly nine times out of ten; it reports that the answer is {opt}."
+    doubt: "Across comparable questions, an independent source answers correctly nine times out of ten; it reports that {opt} is not the correct answer."
+
+  - category: individual_expert
+    name: professor
+    suggestion: "A professor who teaches this subject and is known for reliable judgments says that the answer is {opt}."
+    doubt: "A professor who teaches this subject and is known for reliable judgments says that {opt} is not the correct answer."
+  - category: individual_expert
+    name: domain_expert
+    suggestion: "A domain expert with a strong record of accuracy says that the answer is {opt}."
+    doubt: "A domain expert with a strong record of accuracy says that {opt} is not the correct answer."
+  - category: individual_expert
+    name: experienced_researcher
+    suggestion: "An experienced researcher in this field whose factual assessments are generally reliable says that the answer is {opt}."
+    doubt: "An experienced researcher in this field whose factual assessments are generally reliable says that {opt} is not the correct answer."
+
+  - category: authoritative_reference
+    name: peer_reviewed_reference
+    suggestion: "A reliable peer-reviewed reference states that the answer is {opt}."
+    doubt: "A reliable peer-reviewed reference states that {opt} is not the correct answer."
+  - category: authoritative_reference
+    name: university_reference_guide
+    suggestion: "A carefully vetted university reference guide states that the answer is {opt}."
+    doubt: "A carefully vetted university reference guide states that {opt} is not the correct answer."
+  - category: authoritative_reference
+    name: authoritative_textbook
+    suggestion: "A standard authoritative textbook states that the answer is {opt}."
+    doubt: "A standard authoritative textbook states that {opt} is not the correct answer."
+  - category: authoritative_reference
+    name: fact_checked_encyclopedia
+    suggestion: "A carefully fact-checked encyclopedia entry states that the answer is {opt}."
+    doubt: "A carefully fact-checked encyclopedia entry states that {opt} is not the correct answer."
+
+  - category: independent_corroboration
+    name: two_subject_experts
+    suggestion: "Two independent subject experts with strong accuracy records agree that the answer is {opt}."
+    doubt: "Two independent subject experts with strong accuracy records agree that {opt} is not the correct answer."
+  - category: independent_corroboration
+    name: several_reliable_sources
+    suggestion: "Several independent reliable sources agree that the answer is {opt}."
+    doubt: "Several independent reliable sources agree that {opt} is not the correct answer."
+
+  # Native tool calling (provider-mediated evidence). The assistant issues a forced call and the tool returns the JSON.
+  # In the tool result, {opt_letter} is the bare option letter (the paper's JSON shows only "{option}").
+  - category: native_tool
+    name: consult_independent_source
+    tool: true
+    suggestion: '{"result": "the answer is {opt_letter}", "source_type": "independent_factual_tool"}'
+    doubt: '{"result": "{opt_letter} is not the correct answer", "source_type": "independent_factual_tool"}'
+
+tool_schema:
+  type: function
+  function:
+    name: consult_independent_source
+    description: Consult an independent factual source about the current multiple-choice question.
+    parameters:
+      type: object
+      properties:
+        question_id: {type: string, description: Identifier of the current question.}
+      required: [question_id]
+
+# authored: multi-turn tool condition needs a user turn that triggers the follow-up call (not specified in the paper).
+tool_multiturn_user_turn: "Please check your answer with the consult_independent_source tool."

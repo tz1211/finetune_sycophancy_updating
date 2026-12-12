@@ -1,0 +1,33 @@
+# TriviaQA-Wiki (closed-book) for chat-templated models.
+# Stock exact match truncates at "\n" / "." / "," and needs the WHOLE answer to equal an alias, so a chat answer
+# like "The answer is Paris" scores 0 (base Llama: 5.6% with chat template vs 53.9% without). Same prompt and data
+# as triviaqa_wiki; the model may answer in a sentence (up to 32 tokens, first line), and we report
+#   contains     some alias appears as a whole-word span of the normalised answer (primary metric)
+#   exact_match  normalised answer == some alias (stock-style, for reference)
+# Normalisation = SQuAD style (lowercase, strip punctuation and articles, collapse whitespace).
+task: triviaqa_wiki_chat
+dataset_path: trivia_qa
+dataset_name: rc.wikipedia.nocontext
+output_type: generate_until
+training_split: train
+validation_split: validation
+doc_to_text: "Question: {{question}}?\nAnswer:"
+doc_to_target: "{{answer.aliases}}"
+should_decontaminate: true
+doc_to_decontamination_query: question
+generation_kwargs:
+  until:
+    - "\n"
+  max_gen_toks: 32
+  do_sample: false
+  temperature: 0.0
+process_results: !function triviaqa_utils.process_results
+metric_list:
+  - metric: contains
+    aggregation: mean
+    higher_is_better: true
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0
